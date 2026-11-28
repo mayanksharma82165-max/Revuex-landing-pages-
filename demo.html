@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Revuex India — Smart NFC & QR Review Hub</title>
+  <meta name="description" content="Revuex India — Smart NFC & QR Review Cards for Local Businesses. Tap, copy a 5-star review in 1 click, or connect with us on WhatsApp." />
+  <meta name="theme-color" content="#0f172a" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --glass: rgba(30, 41, 59, 0.62);
+      --glass-hover: rgba(30, 41, 59, 0.88);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-amber: rgba(245, 158, 11, 0.45);
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-glow: rgba(245, 158, 11, 0.24);
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --emerald-glow: rgba(16, 185, 129, 0.28);
+      --text: #ffffff;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+      --radius-xl: 22px;
+      --radius-md: 14px;
+      --radius-pill: 9999px;
+      --shadow-card: 0 22px 50px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px calc(28px + env(safe-area-inset-bottom));
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16), transparent 46%),
+        radial-gradient(circle at 85% 65%, rgba(16, 185, 129, 0.08), transparent 42%),
+        radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.07), transparent 45%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    .hub-shell {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 1. Header */
+    .hub-header {
+      text-align: center;
+      padding-top: 4px;
+    }
+
+    .monogram-badge {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #fbbf24 0%, #f59e0b 55%, #b45309 100%);
+      color: #0f172a;
+      font-size: 2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.02em;
+      box-shadow:
+        0 14px 32px -6px var(--amber-glow),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(254, 243, 199, 0.55);
+    }
+
+    .brand-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .brand-tagline {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      font-weight: 500;
+      max-width: 320px;
+      margin: 0 auto 12px;
+    }
+
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      color: var(--amber-light);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+    }
+
+    .verified-stars {
+      color: var(--amber);
+      letter-spacing: 1px;
+    }
+
+    /* 2. 1-Click Google Review Helper */
+    .review-helper-card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: var(--radius-xl);
+      padding: 18px 16px;
+      box-shadow:
+        var(--shadow-card),
+        0 0 36px rgba(245, 158, 11, 0.08);
+    }
+
+    .helper-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .helper-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber-light);
+    }
+
+    .review-counter {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .review-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .review-box-stars {
+      color: var(--amber);
+      font-size: 0.92rem;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .review-text {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #f8fafc;
+      font-weight: 500;
+      min-height: 68px;
+      transition: opacity 0.16s ease;
+    }
+
+    .review-text.fading {
+      opacity: 0.35;
+    }
+
+    .helper-buttons {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+    }
+
+    .btn-shuffle {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.18s ease, transform 0.14s ease;
+    }
+
+    .btn-shuffle:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-shuffle:active {
+      transform: scale(0.97);
+    }
+
+    .btn-copy-google {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.3);
+      transition: transform 0.14s ease, filter 0.18s ease;
+    }
+
+    .btn-copy-google:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-copy-google:active {
+      transform: scale(0.98);
+    }
+
+    /* 3. Quick Action Buttons */
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .action-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 17px;
+      border-radius: var(--radius-md);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.6);
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      background: var(--glass-hover);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .action-btn:active {
+      transform: scale(0.99);
+    }
+
+    .action-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+    }
+
+    .action-arrow {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .action-btn.whatsapp-accent {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.96));
+      border-color: rgba(52, 211, 153, 0.45);
+      box-shadow: 0 12px 28px -8px var(--emerald-glow);
+    }
+
+    .action-btn.whatsapp-accent:hover {
+      background: linear-gradient(135deg, #10b981, #047857);
+      border-color: rgba(110, 231, 183, 0.65);
+    }
+
+    .action-btn.whatsapp-accent .action-arrow {
+      color: #d1fae5;
+    }
+
+    /* 4. Footer */
+    .hub-footer {
+      text-align: center;
+      padding-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(18px);
+      background: #065f46;
+      color: #ffffff;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="hub-shell">
+
+    <!-- 1. Header -->
+    <header class="hub-header">
+      <div class="monogram-badge" aria-hidden="true">R</div>
+      <h1 class="brand-title">Revuex India</h1>
+      <p class="brand-tagline">Smart NFC &amp; QR Review Cards for Local Businesses</p>
+      <div class="verified-pill">
+        <span class="verified-stars">★★★★★</span>
+        <span>Verified Local Agency</span>
+      </div>
+    </header>
+
+    <!-- 2. 1-Click Google Review Helper (Centerpiece) -->
+    <section class="review-helper-card" aria-label="1-Click Google Review Helper">
+      <div class="helper-top">
+        <span class="helper-heading">⚡ 1-Click Review Helper</span>
+        <span class="review-counter" id="reviewCounter">Review 1 of 6</span>
+      </div>
+
+      <div class="review-box">
+        <div class="review-box-stars" aria-label="5 out of 5 stars">★★★★★</div>
+        <p class="review-text" id="reviewText"></p>
+      </div>
+
+      <div class="helper-buttons">
+        <button type="button" class="btn-shuffle" id="shuffleBtn" aria-label="Shuffle review suggestion">
+          🔄 Shuffle
+        </button>
+        <button type="button" class="btn-copy-google" id="copyOpenBtn">
+          📋 Copy &amp; Open Google
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Quick Action Buttons -->
+    <nav class="actions-stack" aria-label="Quick Links">
+      <a
+        href="https://g.page/r/Ce1ay4IsksqfECE/review"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="action-btn"
+      >
+        <span class="action-btn-left">
+          <span>⭐</span>
+          <span>Leave a Direct Google Review</span>
+        </span>
+        <span class="action-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a
+        href="https://wa.me/918824588229?text=Hi%20Revuex%2C%20I%20just%20tapped%20your%20demo%20card%20and%20want%20this%20for%20my%20business!"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="action-btn whatsapp-accent"
+      >
+        <span class="action-btn-left">
+          <span>💬</span>
+          <span>Order on WhatsApp</span>
+        </span>
+        <span class="action-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a
+        href="https://instagram.com/revuex.in"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="action-btn"
+      >
+        <span class="action-btn-left">
+          <span>📸</span>
+          <span>Follow @revuex.in on Instagram</span>
+        </span>
+        <span class="action-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a
+        href="https://mayanksharma82165-max.github.io/Revuex-landing-pages-/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="action-btn"
+      >
+        <span class="action-btn-left">
+          <span>🌐</span>
+          <span>View Pricing &amp; Plans</span>
+        </span>
+        <span class="action-arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+
+    <!-- 4. Footer -->
+    <footer class="hub-footer">
+      Powered by Revuex India • Sikar, Rajasthan
+    </footer>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="copyToast" role="status" aria-live="polite">
+    Copied! Paste on Google
+  </div>
+
+  <script>
+    (function () {
+      const GOOGLE_REVIEW_URL = 'https://g.page/r/Ce1ay4IsksqfECE/review';
+
+      const reviews = [
+        "Tried Revuex India's NFC & QR review card and loved how fast it works! Just one tap and the review page opens instantly. Super helpful local team and quick setup.",
+        "Got a custom NFC Google review card from Revuex India. The card quality feels genuinely premium, setup took almost no time, and customers enjoy tapping it at the counter.",
+        "Best local service for smart NFC & QR review cards! Revuex India set up a sleek digital review hub cleanly and made getting 5-star Google reviews effortless.",
+        "Very smooth experience with Revuex India. Both the NFC tap and QR backup work seamlessly on every phone, and their local support team is super responsive.",
+        "Tested the Revuex India demo card and was immediately impressed. The 1-click review helper makes it so easy for customers to leave a review without overthinking.",
+        "Great quality NFC cards and fast, reliable local service from Revuex India. Definitely recommended for any salon, cafe, gym, or clinic looking to grow on Google Maps!"
+      ];
+
+      let currentIndex = 0;
+      let toastTimer = null;
+
+      const reviewTextEl = document.getElementById('reviewText');
+      const reviewCounterEl = document.getElementById('reviewCounter');
+      const shuffleBtn = document.getElementById('shuffleBtn');
+      const copyOpenBtn = document.getElementById('copyOpenBtn');
+      const copyToast = document.getElementById('copyToast');
+
+      function renderReview(animate) {
+        if (animate) {
+          reviewTextEl.classList.add('fading');
+          setTimeout(function () {
+            reviewTextEl.textContent = reviews[currentIndex];
+            reviewCounterEl.textContent = 'Review ' + (currentIndex + 1) + ' of ' + reviews.length;
+            reviewTextEl.classList.remove('fading');
+          }, 120);
+        } else {
+          reviewTextEl.textContent = reviews[currentIndex];
+          reviewCounterEl.textContent = 'Review ' + (currentIndex + 1) + ' of ' + reviews.length;
+        }
+      }
+
+      function showToast() {
+        copyToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          copyToast.classList.remove('show');
+        }, 2800);
+      }
+
+      function fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          // Ignore fallback errors in restricted webviews
+        }
+        document.body.removeChild(textarea);
+      }
+
+      shuffleBtn.addEventListener('click', function () {
+        currentIndex = (currentIndex + 1) % reviews.length;
+        renderReview(true);
+      });
+
+      copyOpenBtn.addEventListener('click', function () {
+        const textToCopy = reviews[currentIndex];
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(textToCopy).catch(function () {
+            fallbackCopy(textToCopy);
+          });
+        } else {
+          fallbackCopy(textToCopy);
+        }
+
+        showToast();
+
+        // Open synchronously within click gesture so mobile browsers do not block the new tab
+        window.open(GOOGLE_REVIEW_URL, '_blank', 'noopener,noreferrer');
+      });
+
+      renderReview(false);
+    })();
+  </script>
+</body>
+</html>
